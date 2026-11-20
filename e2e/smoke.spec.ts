@@ -287,19 +287,25 @@ test('desktop portfolio images use the shared lightbox at natural size', async (
   const dialog = page.getByRole('dialog', { name: 'Portfolio images', exact: true });
   const image = dialog.locator('img');
   await expect(dialog).toBeVisible();
-  await expect(image).toHaveAttribute('src', '/assets/images/portfolio/design/lanefinder-logo.jpg');
+  await expect(image).toHaveAttribute(
+    'src',
+    new URL('/assets/images/portfolio/design/lanefinder-logo.jpg', page.url()).href,
+  );
   await image.evaluate((element: HTMLImageElement) => element.decode());
-  expect(await image.evaluate((element) => element.getBoundingClientRect().width)).toBe(1920);
+  await expect(image).toBeVisible();
+  await expect
+    .poll(() => image.evaluate((element) => element.getBoundingClientRect().width))
+    .toBe(1920);
   await expect(dialog.getByRole('button', { name: 'Previous image', exact: true })).toBeDisabled();
   await dialog.getByRole('button', { name: 'Next image', exact: true }).click();
   await expect(image).toHaveAttribute(
     'src',
-    '/assets/images/portfolio/design/lanefinder-intro-animation.gif',
+    new URL('/assets/images/portfolio/design/lanefinder-intro-animation.gif', page.url()).href,
   );
   await page.keyboard.press('ArrowRight');
   await expect(image).toHaveAttribute(
     'src',
-    '/assets/images/portfolio/design/lanefinder-website.jpg',
+    new URL('/assets/images/portfolio/design/lanefinder-website.jpg', page.url()).href,
   );
   await page.keyboard.press('ArrowLeft');
   await expect(dialog.getByRole('status')).toHaveText('2 / 26');
